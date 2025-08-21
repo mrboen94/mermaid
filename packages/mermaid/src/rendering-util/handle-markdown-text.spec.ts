@@ -1,5 +1,5 @@
 import { markdownToLines, markdownToHTML } from './handle-markdown-text.js';
-import { test, expect } from 'vitest';
+import { test, expect, it } from 'vitest';
 
 test('markdownToLines - Basic test', () => {
   const input = `This is regular text
@@ -310,4 +310,49 @@ test('markdownToHTML - auto wrapping', () => {
       { markdownAutoWrap: true }
     )
   ).toMatchInlineSnapshot('"<p>Hello, how do<br/>you do?</p>"');
+});
+
+test('markdownToLines - with codespan', () => {
+  const input = 'This is `inline code` text';
+  const expectedOutput = [
+    [
+      { content: 'This', type: 'normal' },
+      { content: 'is', type: 'normal' },
+      { content: 'inline code', type: 'code' },
+      { content: 'text', type: 'normal' },
+    ],
+  ];
+  const output = markdownToLines(input);
+  expect(output).toEqual(expectedOutput);
+});
+
+test('markdownToLines - mixed formatting with codespan', () => {
+  const input = 'The `function()` is **bold** and *italic*';
+  const expectedOutput = [
+    [
+      { content: 'The', type: 'normal' },
+      { content: 'function()', type: 'code' },
+      { content: 'is', type: 'normal' },
+      { content: 'bold', type: 'strong' },
+      { content: 'and', type: 'normal' },
+      { content: 'italic', type: 'em' },
+    ],
+  ];
+  const output = markdownToLines(input);
+  expect(output).toEqual(expectedOutput);
+});
+
+test('markdownToHTML - with codespan', () => {
+  const input = 'This is `inline code` text';
+  const expectedOutput = '<p>This is <code>inline code</code> text</p>';
+  const output = markdownToHTML(input);
+  expect(output).toEqual(expectedOutput);
+});
+
+test('markdownToHTML - mixed formatting with codespan', () => {
+  const input = 'The `function()` is **bold** and *italic*';
+  const expectedOutput =
+    '<p>The <code>function()</code> is <strong>bold</strong> and <em>italic</em></p>';
+  const output = markdownToHTML(input);
+  expect(output).toEqual(expectedOutput);
 });

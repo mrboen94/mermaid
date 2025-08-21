@@ -50,6 +50,9 @@ export function markdownToLines(markdown: string, config: MermaidConfig = {}): M
       node.tokens.forEach((contentNode) => {
         processNode(contentNode as MarkedToken, node.type);
       });
+    } else if (node.type === 'codespan') {
+      // Handle inline code - treat it as a single word
+      lines[currentLine].push({ content: node.text, type: 'code' });
     } else if (node.type === 'html') {
       lines[currentLine].push({ content: node.text, type: 'normal' });
     }
@@ -83,6 +86,8 @@ export function markdownToHTML(markdown: string, { markdownAutoWrap }: MermaidCo
       return `<strong>${node.tokens?.map(output).join('')}</strong>`;
     } else if (node.type === 'em') {
       return `<em>${node.tokens?.map(output).join('')}</em>`;
+    } else if (node.type === 'codespan') {
+      return `<code>${node.text}</code>`;
     } else if (node.type === 'paragraph') {
       return `<p>${node.tokens?.map(output).join('')}</p>`;
     } else if (node.type === 'space') {
